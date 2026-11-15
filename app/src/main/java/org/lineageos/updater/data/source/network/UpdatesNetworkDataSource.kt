@@ -34,7 +34,8 @@ class UpdatesNetworkDataSource(private val context: Context) {
 
     private val client = OkHttpClient.Builder()
         .callTimeout(10, TimeUnit.SECONDS)
-        .followRedirects(false)
+        .followRedirects(true)
+        .followSslRedirects(true)
         .build()
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -53,5 +54,23 @@ class UpdatesNetworkDataSource(private val context: Context) {
         }
 
         return json.decodeFromString<NetworkUpdateResponse>(responseBody).response
+    }
+
+    fun isUrlReachable(url: String): Boolean {
+        return try {
+            val request = Request.Builder()
+                .url(url)
+                .head()
+                .build()
+            client.newCall(request).execute().use { response ->
+                if (response.code == 404 || response.code == 410) {
+                    false
+                } else {
+                    true
+                }
+            }
+        } catch (e: Exception) {
+            true
+        }
     }
 }

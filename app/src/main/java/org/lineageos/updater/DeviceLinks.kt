@@ -42,8 +42,8 @@ import org.lineageos.updater.ui.UpdaterSectionTitle
 import org.lineageos.updater.ui.UpdaterTheme
 
 private data class DeviceLink(
-    @DrawableRes val iconRes: Int,
-    @StringRes val labelRes: Int,
+    @param:DrawableRes val iconRes: Int,
+    @param:StringRes val labelRes: Int,
     val url: String,
 )
 

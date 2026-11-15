@@ -32,20 +32,21 @@ object StringUtil {
     fun getDateLocalizedUTC(context: Context, style: FormatStyle, unixTimestamp: Long): String =
         DateTimeFormatter.ofLocalizedDate(style)
             .localizedBy(getCurrentLocale(context)!!)
-            .withZone(ZoneOffset.UTC)
+            .withZone(ZoneId.systemDefault())
             .format(Instant.ofEpochSecond(unixTimestamp))
 
     @JvmStatic
     fun formatBuildDate(context: Context, unixTimestamp: Long): String {
         val instant = Instant.ofEpochSecond(unixTimestamp)
-        val skeleton = if (instant.atZone(ZoneOffset.UTC).year == Year.now(ZoneOffset.UTC).value) {
+        val zoneId = ZoneId.systemDefault()
+        val skeleton = if (instant.atZone(zoneId).year == Year.now(zoneId).value) {
             "MMMd"
         } else {
             "yMMMd"
         }
 
         return DateFormat.getInstanceForSkeleton(skeleton, getCurrentLocale(context))
-            .apply { timeZone = TimeZone.getTimeZone("UTC") }
+            .apply { timeZone = TimeZone.getDefault() }
             .format(Date.from(instant))
     }
 

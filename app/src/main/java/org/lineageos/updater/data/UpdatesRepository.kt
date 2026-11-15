@@ -71,9 +71,7 @@ class UpdatesRepository(
 
         val networkUpdates = networkUpdatesRaw
             .map { it.toUpdate() }
-            .filter { filterUpdates(it) }
-
-        if (networkUpdates.isEmpty()) return System.currentTimeMillis()
+            .filter { filterUpdates(it) && isUpdateReachable(it) }
 
         val networkIds = networkUpdates.map { it.downloadId }.toSet()
 
@@ -128,5 +126,14 @@ class UpdatesRepository(
             return false
         }
         return true
+    }
+
+    private fun isUpdateReachable(update: Update): Boolean {
+        val url = update.downloadUrl ?: return true
+        val reachable = networkDataSource.isUrlReachable(url)
+        if (!reachable) {
+            Log.w(TAG, "${update.name} is not reachable on CDN (HTTP 404/410), dropping")
+        }
+        return reachable
     }
 }

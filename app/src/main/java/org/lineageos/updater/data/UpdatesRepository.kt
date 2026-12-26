@@ -15,6 +15,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
 import org.lineageos.updater.data.source.local.UpdatesLocalDataSource
 import org.lineageos.updater.data.source.network.UpdatesNetworkDataSource
+import org.lineageos.updater.data.source.network.toFullUpdate
 import org.lineageos.updater.data.source.network.toUpdate
 import org.lineageos.updater.deviceinfo.DeviceInfoUtils
 import org.lineageos.updater.download.ParallelDownloadClient
@@ -110,6 +111,35 @@ class UpdatesRepository(
         }
 
         return System.currentTimeMillis()
+    }
+
+    /**
+     * Fetches the latest full ROM package directly from the server, bypassing incremental deltas
+     * and the newer-timestamp filter, upserts it into the local DB, and returns it.
+     */
+    suspend fun fetchFullUpdate(): Update? {
+        if (!networkMonitor.currentNetworkState.isOnline) return null
+
+        val networkUpdatesRaw = withContext(Dispatchers.IO) {
+            networkDataSource.fetchUpdates()
+        }
+        val latest = networkUpdatesRaw.maxByOrNull { it.timestamp } ?: return null
+        val fullUpdate = latest.toFullUpdate()
+        val reachable = withContext(Dispatchers.IO) { isUpdateReachable(fullUpdate) }
+        if (!reachable) return null
+
+        withContext(Dispatchers.IO) {
+            val existing = localDataSource.getUpdates().firstOrNull {
+                it.downloadId == fullUpdate.downloadId
+            }
+            val merged = if (existing != null && existing.status.persistentStatus > 0) {
+                fullUpdate.copy(status = existing.status, file = existing.file)
+            } else {
+                fullUpdate
+            }
+            localDataSource.addUpdate(merged)
+        }
+        return fullUpdate
     }
 
     private fun filterUpdates(update: Update): Boolean {

@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.runtime.Composable
@@ -83,6 +84,7 @@ abstract class UpdatesScaffoldActivity : ComponentActivity() {
                     controllerStateVersion = controllerStateVersion,
                     onBack = { onBackPressedDispatcher.onBackPressed() },
                     onRefreshClick = { onRefreshClick() },
+                    onDownloadFullClick = { onDownloadFullClick() },
                     onLocalUpdateClick = { onLocalUpdateClick() },
                     onPreferencesClick = {
                         startActivity(
@@ -106,6 +108,8 @@ abstract class UpdatesScaffoldActivity : ComponentActivity() {
 
     open fun onRefreshClick() {}
 
+    open fun onDownloadFullClick() {}
+
     open fun onLocalUpdateClick() {}
 
     open fun exportUpdate(update: Update) {}
@@ -118,6 +122,7 @@ private fun UpdatesScaffoldContent(
     controllerStateVersion: Int,
     onBack: () -> Unit,
     onRefreshClick: () -> Unit,
+    onDownloadFullClick: () -> Unit,
     onLocalUpdateClick: () -> Unit,
     onPreferencesClick: () -> Unit,
     onControllerStateChanged: () -> Unit,
@@ -142,6 +147,7 @@ private fun UpdatesScaffoldContent(
                     showDialog = { actionDialogState.value = it },
                     onControllerStateChanged = onControllerStateChanged,
                     onRefreshClick = onRefreshClick,
+                    onDownloadFullClick = onDownloadFullClick,
                     onLocalUpdateClick = onLocalUpdateClick,
                     onPreferencesClick = onPreferencesClick,
                 )
@@ -156,6 +162,7 @@ private fun UpdatesScaffoldContent(
                     showDialog = { actionDialogState.value = it },
                     onControllerStateChanged = onControllerStateChanged,
                     onRefreshClick = onRefreshClick,
+                    onDownloadFullClick = onDownloadFullClick,
                     onLocalUpdateClick = onLocalUpdateClick,
                     onPreferencesClick = onPreferencesClick,
                 )
@@ -175,6 +182,7 @@ private fun WideUpdatesScaffold(
     showDialog: (AlertDialogState) -> Unit,
     onControllerStateChanged: () -> Unit,
     onRefreshClick: () -> Unit,
+    onDownloadFullClick: () -> Unit,
     onLocalUpdateClick: () -> Unit,
     onPreferencesClick: () -> Unit,
 ) {
@@ -208,6 +216,7 @@ private fun WideUpdatesScaffold(
             showDialog = showDialog,
             onControllerStateChanged = onControllerStateChanged,
             onRefreshClick = onRefreshClick,
+            onDownloadFullClick = onDownloadFullClick,
             onLocalUpdateClick = onLocalUpdateClick,
             onPreferencesClick = onPreferencesClick,
             modifier =
@@ -230,6 +239,7 @@ private fun UpdatesScaffold(
     showDialog: (AlertDialogState) -> Unit,
     onControllerStateChanged: () -> Unit,
     onRefreshClick: () -> Unit,
+    onDownloadFullClick: () -> Unit,
     onLocalUpdateClick: () -> Unit,
     onPreferencesClick: () -> Unit,
 ) {
@@ -249,6 +259,7 @@ private fun UpdatesScaffold(
             showDialog = showDialog,
             onControllerStateChanged = onControllerStateChanged,
             onRefreshClick = onRefreshClick,
+            onDownloadFullClick = onDownloadFullClick,
             onLocalUpdateClick = onLocalUpdateClick,
             onPreferencesClick = onPreferencesClick,
         )
@@ -278,6 +289,7 @@ private fun UpdatesActionPane(
     showDialog: (AlertDialogState) -> Unit,
     onControllerStateChanged: () -> Unit,
     onRefreshClick: () -> Unit,
+    onDownloadFullClick: () -> Unit,
     onLocalUpdateClick: () -> Unit,
     onPreferencesClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -343,6 +355,7 @@ private fun UpdatesActionPane(
         }
         DeviceLinksRow(metadata = metadata)
         UpdatesFooter(
+            onDownloadFullClick = onDownloadFullClick,
             onLocalUpdateClick = onLocalUpdateClick,
             onPreferencesClick = onPreferencesClick,
         )
@@ -359,8 +372,18 @@ private fun isWideScreen(): Boolean {
 }
 
 @Composable
-private fun UpdatesFooter(onLocalUpdateClick: () -> Unit, onPreferencesClick: () -> Unit) {
+private fun UpdatesFooter(
+    onDownloadFullClick: () -> Unit,
+    onLocalUpdateClick: () -> Unit,
+    onPreferencesClick: () -> Unit,
+) {
     UpdaterGroup(title = stringResource(R.string.updater_tools)) {
+        UpdaterActionRow(
+            title = stringResource(R.string.download_full_update),
+            summary = stringResource(R.string.download_full_update_summary),
+            icon = Icons.Rounded.Download,
+            onClick = onDownloadFullClick,
+        )
         UpdaterActionRow(
             title = stringResource(R.string.local_update_import),
             summary = stringResource(R.string.local_update_import_summary),

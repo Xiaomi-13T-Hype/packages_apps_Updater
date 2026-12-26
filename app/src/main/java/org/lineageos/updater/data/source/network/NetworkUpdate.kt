@@ -8,11 +8,24 @@
 
 package org.lineageos.updater.data.source.network
 
+import android.os.SystemProperties
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonIgnoreUnknownKeys
 import org.lineageos.updater.data.Update
+
+@Suppress("PROVIDED_RUNTIME_TOO_LOW")
+@Serializable
+@JsonIgnoreUnknownKeys
+data class NetworkIncrementalUpdate(
+    @SerialName("from_timestamp") val fromTimestamp: Long,
+    @SerialName("filename") val filename: String,
+    @SerialName("download") val download: String,
+    @SerialName("sha256") val sha256: String,
+    @SerialName("size") val size: Long,
+    @SerialName("md5") val md5: String? = null,
+)
 
 @Suppress("PROVIDED_RUNTIME_TOO_LOW")
 @Serializable
@@ -47,11 +60,13 @@ data class NetworkUpdate(
     @SerialName("telegram") val telegram: String? = null,
     @SerialName("os_patch_level") val osPatchLevel: String? = null,
     @SerialName("os_sdk_level") val osSdkLevel: Int? = null,
+    // Optional delta packages keyed by source build timestamp
+    @SerialName("incremental") val incremental: List<NetworkIncrementalUpdate> = emptyList(),
     // Not used
     @SerialName("ota_property_files") val otaPropertyFiles: String? = null,
 )
 
-fun NetworkUpdate.toUpdate(): Update = Update(
+fun NetworkUpdate.toFullUpdate(): Update = Update(
     downloadId = sha256,
     name = filename,
     timestamp = timestamp,
@@ -63,3 +78,26 @@ fun NetworkUpdate.toUpdate(): Update = Update(
     osSdkLevel = osSdkLevel ?: 0,
     isAvailableOnline = true,
 )
+
+fun NetworkUpdate.toUpdate(): Update {
+    val currentTimestamp = SystemProperties.getLong("ro.system.build.date.utc", 0L)
+        .takeIf { it > 0L }
+        ?: SystemProperties.getLong("ro.build.date.utc", 0L)
+    val delta = if (currentTimestamp > 0L) {
+        incremental.firstOrNull { it.fromTimestamp == currentTimestamp }
+    } else {
+        null
+    }
+    return Update(
+        downloadId = delta?.sha256 ?: sha256,
+        name = delta?.filename ?: filename,
+        timestamp = timestamp,
+        type = buildType,
+        fileSize = delta?.size ?: size,
+        downloadUrl = delta?.download ?: download,
+        version = version,
+        osPatchLevel = osPatchLevel,
+        osSdkLevel = osSdkLevel ?: 0,
+        isAvailableOnline = true,
+    )
+}

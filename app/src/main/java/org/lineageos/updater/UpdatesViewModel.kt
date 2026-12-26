@@ -115,4 +115,31 @@ class UpdatesViewModel(
             }
         }
     }
+
+    fun downloadFullUpdate(onResult: (Update?) -> Unit) {
+        if (_uiState.value.isCheckingForUpdates) return
+
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    isCheckingForUpdates = true,
+                    hasUpdateCheckFailed = false,
+                )
+            }
+            try {
+                val full = repository.fetchFullUpdate()
+                _uiState.update { it.copy(isCheckingForUpdates = false) }
+                onResult(full)
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to fetch full update", e)
+                _uiState.update {
+                    it.copy(
+                        isCheckingForUpdates = false,
+                        hasUpdateCheckFailed = true,
+                    )
+                }
+                onResult(null)
+            }
+        }
+    }
 }

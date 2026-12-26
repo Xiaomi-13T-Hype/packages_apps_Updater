@@ -129,6 +129,22 @@ public class UpdatesActivity extends UpdatesScaffoldActivity implements UpdateIm
     }
 
     @Override
+    public void onDownloadFullClick() {
+        mViewModel.downloadFullUpdate(update -> {
+            if (update == null) {
+                Toast.makeText(this, R.string.download_full_update_failed,
+                        Toast.LENGTH_SHORT).show();
+            } else if (mUpdaterService != null) {
+                UpdaterController controller = mUpdaterService.getUpdaterController();
+                controller.addUpdate(update, false);
+                controller.startDownload(update.getDownloadId());
+                notifyControllerStateChanged();
+            }
+            return kotlin.Unit.INSTANCE;
+        });
+    }
+
+    @Override
     public void onLocalUpdateClick() {
         mUpdateImporter.openImportPicker();
     }

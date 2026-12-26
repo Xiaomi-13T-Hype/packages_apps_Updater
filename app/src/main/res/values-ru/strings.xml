@@ -151,6 +151,9 @@
 
     <string name="local_update_import">Установить локальное обновление</string>
     <string name="local_update_import_summary">Выберите файл обновления для установки</string>
+    <string name="download_full_update">Скачать полную версию</string>
+    <string name="download_full_update_summary">Загрузить полный архив прошивки</string>
+    <string name="download_full_update_failed">Не удалось получить полную версию</string>
     <string name="local_update_import_progress">Импорт локального обновления\u2026</string>
     <string name="local_update_import_success_title">Обновление импортировано</string>
     <string name="local_update_import_success_message">Дата сборки: <xliff:g id="build_date" example="Apr 27">%1$s</xliff:g>\n\nНажмите на импортированное обновление для просмотра доступных действий.</string>
